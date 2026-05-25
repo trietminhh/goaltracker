@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goal Tracker — Võ Ngọc Thảo Vy · DTIE100</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#F5F7FA;color:#1B2A3B;min-height:100vh;padding:16px}
+button{font-family:Georgia,serif;cursor:pointer}
+.hdr{text-align:center;padding:20px 0 18px;background:#1B3A6B;border-radius:14px;margin-bottom:18px;color:#fff}
+.hdr h1{font-size:20px;font-weight:bold;letter-spacing:1px}
+.hdr p{font-size:10px;color:#AABBCC;margin-top:4px;letter-spacing:2px;text-transform:uppercase}
+.tabs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.tab{padding:7px 18px;border-radius:20px;font-size:11px;font-weight:bold;border:2px solid;transition:all .15s;background:transparent}
+.sum-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.sum-card{background:#fff;border-radius:10px;padding:14px 8px;text-align:center;border:1px solid #DDE3EE;box-shadow:0 1px 4px rgba(27,58,107,.07)}
+.sum-num{font-size:28px;font-weight:bold}
+.sum-lbl{font-size:10px;color:#7788AA;margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+.yr-bar{background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;border:1px solid #DDE3EE;box-shadow:0 1px 4px rgba(27,58,107,.07)}
+.yr-bar-hdr{display:flex;align-items:center;margin-bottom:8px}
+.pbar{height:6px;background:#EEF2F8;border-radius:3px;overflow:hidden}
+.pfill{height:100%;border-radius:3px;transition:width .4s}
+.yr-hdr{border-radius:12px;padding:16px 18px;margin-bottom:14px;display:flex;align-items:center}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:540px){.cats{grid-template-columns:1fr}}
+.cat{background:#fff;border-radius:10px;padding:14px;border:1px solid #DDE3EE;box-shadow:0 1px 4px rgba(27,58,107,.07)}
+.cat-hdr{display:flex;align-items:center;margin-bottom:8px}
+.cpbar{height:3px;background:#EEF2F8;border-radius:2px;margin-bottom:10px;overflow:hidden}
+.ms{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;cursor:pointer;border-radius:6px;transition:background .1s}
+.ms:hover{background:#F0F4FA}
+.cb{width:16px;height:16px;border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;transition:all .2s;border:2px solid #C5D0E0}
+.ms-txt{font-size:11.5px;color:#445566;line-height:1.45}
+.ms.done .ms-txt{text-decoration:line-through;color:#AABBCC}
+.path{background:#1B3A6B;border-radius:10px;padding:16px;margin-top:6px}
+.reset{display:block;margin:20px auto 8px;padding:7px 20px;background:transparent;border:1px solid #C5D0E0;color:#7788AA;border-radius:20px;font-size:11px}
+.reset:hover{border-color:#B8962E;color:#B8962E}
+.view-btn{margin-top:8px;font-size:10px;background:transparent;border-radius:10px;padding:3px 10px;border:1px solid}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <h1>🎯 Three-Year Goal Tracker</h1>
+  <p>Võ Ngọc Thảo Vy · DTIE100 · FTU HCMC</p>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div id="main"></div>
+<button class="reset" onclick="resetAll()">Reset all</button>
+
+<script>
+const C={navy:"#1B3A6B",navy2:"#2A5298",gold:"#B8962E"};
+const KEY="dtie100-goals-v1";
+const DATA={
+  y1:{label:"Year 1",title:"Foundation Building",sub:"Full-time Student · Current",color:C.navy,accent:C.navy2,cats:[
+    {n:"Academic",i:"📚",items:["Achieve GPA 3.5+ for Year 1","Develop structured weekly study schedule","Complete assignments on time","Actively participate in class discussions"]},
+    {n:"Language",i:"🗣️",items:["Continue Mandarin HSK 1 course consistently","Complete Mandarin HSK 1","Maintain English proficiency (IELTS 7.5)","Monitor IELTS certificate validity"]},
+    {n:"Technical Skills",i:"💻",items:["Complete MOS — Word","Complete MOS — Excel","Complete MOS — PowerPoint","Excel: VLOOKUP and pivot tables","Excel: basic data cleaning"]},
+    {n:"Professional",i:"🤝",items:["Practise professional email writing in CUC ER","Apply feedback from peers and lecturers","Develop task coordination habits"]},
+    {n:"Extracurricular",i:"🌟",items:["CUC Vice TL — manage speaker outreach","Practise proactive sponsor/partner engagement","Participate in ADM or other case competition","Apply for English Teaching Assistant role"]},
+    {n:"Career Prep",i:"📋",items:["Create LinkedIn profile","Document skills, roles, activities on LinkedIn","Research 3–5 target logistics/XNK firms","Note entry requirements for target firms"]},
+  ]},
+  y2:{label:"Year 2",title:"Exposure and Transition",sub:"Student + Intern",color:C.navy2,accent:C.navy,cats:[
+    {n:"Academic",i:"📚",items:["Maintain GPA ≥ 3.5","Complete FIATA coursework on track","Accumulate training points (Five-Good Student)"]},
+    {n:"Language",i:"🗣️",items:["Progress Mandarin to HSK 2–3","Practise business Mandarin vocabulary regularly","Maintain English via Teaching Assistant role"]},
+    {n:"Technical Skills",i:"💻",items:["Excel advanced: dashboards and nested functions","Power BI basics via online resources","Complete beginner SAP or ERP module online"]},
+    {n:"Professional",i:"🤝",items:["Apply for project/team leader role in CUC","Secure and begin English Teaching Assistant role","Practise task delegation and progress monitoring"]},
+    {n:"Extracurricular",i:"🌟",items:["Participate in ≥1 business case competition","Progress beyond first round","Attend ≥2 CUC industry events","Follow up with ≥2 new contacts on LinkedIn"]},
+    {n:"Career Prep",i:"📋",items:["Update CV with MOS, CUC, competitions","Secure logistics internship (XNK or manufacturer)","Complete internship — proactive and reliable","Arrange ≥1 informational conversation with practitioner","Secure ≥1 professional reference from internship"]},
+  ]},
+  y3:{label:"Year 3",title:"Professional Launch",sub:"Graduate Candidate",color:C.gold,accent:"#8B6914",cats:[
+    {n:"Academic",i:"📚",items:["Maintain strong GPA","Complete FIATA certification","Finalise thesis topic and methodology","Complete thesis/capstone — strong result","Prepare thoroughly for thesis defence"]},
+    {n:"Language",i:"🗣️",items:["Reach Mandarin HSK 3–4","Check U. Melbourne IELTS requirements","Renew IELTS if required"]},
+    {n:"Technical Skills",i:"💻",items:["Consolidate internship tools (Excel, ERP, TMS/WMS)","Compile portfolio of 2–3 work samples","Explore additional certs for target employer type"]},
+    {n:"Professional",i:"🤝",items:["Continue Teaching Assistant role if schedule allows","Build ≥10 meaningful professional contacts","Request professional reference from supervisor"]},
+    {n:"Career Launch",i:"🚀",items:["Begin graduate job applications (no later than Sem 5)","Apply for Order Management roles","Research U. Melbourne Master of Management (SCM)","Research U. Melbourne scholarships and timeline","Prepare U. Melbourne application materials","Maintain CUC alumni engagement"]},
+  ]}
+};
+
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY)||"{}");}catch{}
+let tab="overview";
+
+function k(yr,ci,mi){return `${yr}-${ci}-${mi}`;}
+function calcPct(yr){
+  let done=0,total=0;
+  DATA[yr].cats.forEach((c,ci)=>c.items.forEach((_,mi)=>{total++;if(state[k(yr,ci,mi)])done++;}));
+  return{done,total,pct:total?Math.round(done/total*100):0};
+}
+function saveState(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}}
+function toggle(key){state[key]=!state[key];saveState();render();}
+function resetAll(){if(confirm("Reset all checkboxes?")){state={};saveState();render();}}
+function showTab(t){tab=t;render();}
+
+function render(){
+  const years=["y1","y2","y3"];
+  // Tabs
+  const tabDefs=[
+    {id:"overview",label:"Overview",col:"#445566"},
+    {id:"y1",label:"Year 1",col:C.navy},
+    {id:"y2",label:"Year 2",col:C.navy2},
+    {id:"y3",label:"Year 3",col:C.gold},
+  ];
+  document.getElementById("tabs").innerHTML=tabDefs.map(t=>`
+    <button class="tab" onclick="showTab('${t.id}')"
+      style="border-color:${t.col};background:${tab===t.id?t.col:'transparent'};color:${tab===t.id?'#fff':t.col}">
+      ${t.label}
+    </button>`).join('');
+
+  let html="";
+
+  if(tab==="overview"){
+    const tots=years.reduce((a,yr)=>{const p=calcPct(yr);return{done:a.done+p.done,total:a.total+p.total};},{done:0,total:0});
+    const op=tots.total?Math.round(tots.done/tots.total*100):0;
+    html+=`<div class="sum-grid">
+      <div class="sum-card"><div class="sum-num" style="color:${C.gold}">${tots.done}</div><div class="sum-lbl">Done</div></div>
+      <div class="sum-card"><div class="sum-num" style="color:${C.navy2}">${tots.total}</div><div class="sum-lbl">Total</div></div>
+      <div class="sum-card"><div class="sum-num" style="color:${C.navy}">${op}%</div><div class="sum-lbl">Progress</div></div>
+    </div>`;
+    years.forEach(yr=>{
+      const d=DATA[yr];const p=calcPct(yr);
+      html+=`<div class="yr-bar">
+        <div class="yr-bar-hdr">
+          <div>
+            <div style="font-size:13px;font-weight:bold;color:${d.color}">${d.label} — ${d.title}</div>
+            <div style="font-size:10px;color:#7788AA;margin-top:2px">${d.sub}</div>
+          </div>
+          <div style="margin-left:auto;text-align:right">
+            <div style="font-size:18px;font-weight:bold;color:${d.color}">${p.pct}%</div>
+            <div style="font-size:10px;color:#7788AA">${p.done}/${p.total}</div>
+          </div>
+        </div>
+        <div class="pbar"><div class="pfill" style="width:${p.pct}%;background:${d.color}"></div></div>
+        <button class="view-btn" onclick="showTab('${yr}')"
+          style="color:${d.color};border-color:${d.color}44">View milestones →</button>
+      </div>`;
+    });
+    html+=`<div class="path">
+      <div style="font-size:10px;font-weight:bold;color:${C.gold};letter-spacing:2px;margin-bottom:7px">THE DIRECTION STAYS FIXED</div>
+      <div style="font-size:12px;line-height:1.8">
+        <span style="color:#AABBCC">Order Management </span>
+        <span style="color:${C.gold};font-weight:bold"> → </span>
+        <span style="color:#fff;font-weight:bold">Supply Chain Planning </span>
+        <span style="color:${C.gold};font-weight:bold"> → </span>
+        <span style="color:${C.gold}">Master of Management, University of Melbourne</span>
+      </div>
+    </div>`;
+  } else {
+    const yr=tab;const d=DATA[yr];const p=calcPct(yr);
+    html+=`<div class="yr-hdr" style="background:linear-gradient(135deg,${d.color}18,${d.accent}0a);border:1px solid ${d.color}33">
+      <div>
+        <div style="font-size:16px;font-weight:bold;color:${d.color}">${d.label} — ${d.title}</div>
+        <div style="font-size:11px;color:#7788AA;margin-top:2px">${d.sub}</div>
+      </div>
+      <div style="margin-left:auto;text-align:right">
+        <div style="font-size:24px;font-weight:bold;color:${d.color}">${p.pct}%</div>
+        <div style="font-size:10px;color:#7788AA">${p.done}/${p.total} done</div>
+      </div>
+    </div>
+    <div class="cats">`;
+    d.cats.forEach((cat,ci)=>{
+      let catDone=0;
+      cat.items.forEach((_,mi)=>{if(state[k(yr,ci,mi)])catDone++;});
+      const cp=Math.round(catDone/cat.items.length*100);
+      html+=`<div class="cat">
+        <div class="cat-hdr">
+          <span style="font-size:16px;margin-right:6px">${cat.i}</span>
+          <span style="font-size:11px;font-weight:bold;color:${d.color};flex:1">${cat.n}</span>
+          <span style="font-size:12px;font-weight:bold;color:${d.color}">${cp}%</span>
+        </div>
+        <div class="cpbar"><div class="pfill" style="width:${cp}%;background:${d.color}"></div></div>`;
+      cat.items.forEach((item,mi)=>{
+        const ky=k(yr,ci,mi);const done=!!state[ky];
+        html+=`<div class="ms ${done?'done':''}" onclick="toggle('${ky}')"
+          style="border-bottom:${mi<cat.items.length-1?'1px solid #EEF2F8':'none'}">
+          <div class="cb" style="${done?`border:none;background:${d.color}`:''}">
+            ${done?'✓':''}
+          </div>
+          <span class="ms-txt">${item}</span>
+        </div>`;
+      });
+      html+=`</div>`;
+    });
+    html+=`</div>`;
+  }
+  document.getElementById("main").innerHTML=html;
+}
+
+render();
+</script>
+</body>
+</html>
